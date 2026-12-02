@@ -23,6 +23,7 @@ import javafx.util.Duration;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.Stack;
 
 public class MainProgram extends Application {
     public static Text outputText =  new Text();
@@ -118,96 +119,63 @@ public class MainProgram extends Application {
         }
     }
     public static class Calculator {
+
         public static void math(String input)
         {
-            ArrayList<Double> numbers = new ArrayList<>();
-            ArrayList<Character> operators = new ArrayList<>();
 
-            String num = "";
+            Stack<Double> values = new Stack<>();
+            Stack<Character> ops = new Stack<>();
 
-            int inputLength = input.length();
-            for (int i = 0; i < inputLength; i++)
+            for ( int i = 0; i < input.length(); i++)
             {
                 char char1 = input.charAt(i);
-                if (Character.isDigit(char1) || char1 == '.')
+                if (char1 == ' ') continue;
+
+                if (Character.isDigit(char1))
                 {
-                    num += char1;
+                    double num = 0;
+                    while(Character.isDigit(char1) && i < input.length())
+                    {
+                        num = num * 10 + (input.charAt(i) - '0');
+                        i++;
+                    }
+                    values.push(num);
+                    i--;
+                } else if (char1 == '(')
+                {
+                    ops.push(char1);
+                } else if (char1 == ')')
+                {
+                    while(ops.peek() != '(')
+                    {
+                        values.push(calculate(ops.pop(),values.pop(),values.pop()));
+                    }
+                    ops.pop();
                 } else if (char1 == '+' || char1 == '-' || char1 == '*' || char1 == '/' || char1 == '%')
                 {
-                    numbers.add(Double.parseDouble(num));
-                    operators.add(char1);
-                    num = "";
-                } else
-                {
-                    displayText("Please enter in a valid equation.");
-                    break;
-                }
-            }
 
-            if (!num.isEmpty())
-            {
-                numbers.add(Double.parseDouble(num));
-            }
-
-            while(true)
-            {
-                DecimalFormat df = new DecimalFormat("0.#####");
-
-                double num1 = numbers.get(0);
-                double num2;
-                int index;
-
-                if (operators.contains('*'))
-                {
-                    index = operators.indexOf('*');
-                    num1 = numbers.get(index);
-                    num2 = numbers.get(index + 1);
-                    numbers.set(index, num1 * num2);
-                    operators.remove(index);
-                    numbers.remove(index + 1);
-                    System.out.println(num1 * num2);
-                } else if (operators.contains('/'))
-                {
-                    index = operators.indexOf('/');
-                    num1 = numbers.get(index);
-                    num2 = numbers.get(index + 1);
-                    numbers.set(index, num1 / num2);
-                    operators.remove(index);
-                    numbers.remove(index + 1);
-                    System.out.println(num1 / num2);
-                } else if (operators.contains('%')) {
-                    index = operators.indexOf('%');
-                    num1 = numbers.get(index);
-                    num2 = numbers.get(index + 1);
-                    numbers.set(index, num1 % num2);
-                    operators.remove(index);
-                    numbers.remove(index + 1);
-                    System.out.println(num1 % num2);
-                } else if (operators.contains('+'))
-                {
-                    index = operators.indexOf('+');
-                    num1 = numbers.get(index);
-                    num2 = numbers.get(index + 1);
-                    numbers.set(index, num1 + num2);
-                    operators.remove(index);
-                    numbers.remove(index + 1);
-                    System.out.println(num1 + num2);
-                } else if (operators.contains('-'))
-                {
-                    index = operators.indexOf('-');
-                    num1 = numbers.get(index);
-                    num2 = numbers.get(index + 1);
-                    numbers.set(index, num1 - num2);
-                    operators.remove(index);
-                    numbers.remove(index + 1);
-                    System.out.println(num1 - num2);
-                } else
-                {
-                    displayText("Answer:"+df.format(num1));
-                    break;
                 }
             }
         }
+
+        public static double calculate(char op, double val1, double val2)
+        {
+            switch (op)
+            {
+                case '+': return val1 + val2;
+                case '-': return val1 - val2;
+                case '*': return val1 * val2;
+                case '/': return val1 / val2;
+                case '%': return val1 % val2;
+            }
+            return 0;
+        }
+
+        public static boolean calcOp(char op1, char op2)
+        {
+            if (op2 == '(' || op2 == ')') return false;
+        }
+
     }
 
 }
