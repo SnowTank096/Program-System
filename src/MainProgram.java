@@ -109,7 +109,6 @@ public class MainProgram extends Application {
                             Calculator.math(inputArea.getText().trim());
                         }
                     }
-                    System.out.println(inputArea.getText());
                     inputArea.clear();
                     outputArea.setVisible(true);
                     outputArea.setManaged(true);
@@ -126,15 +125,16 @@ public class MainProgram extends Application {
             Stack<Double> values = new Stack<>();
             Stack<Character> ops = new Stack<>();
 
+            DecimalFormat df = new DecimalFormat("0.#######");
+
             for ( int i = 0; i < input.length(); i++)
             {
                 char char1 = input.charAt(i);
                 if (char1 == ' ') continue;
-
                 if (Character.isDigit(char1))
                 {
                     double num = 0;
-                    while(Character.isDigit(char1) && i < input.length())
+                    while(i < input.length() && Character.isDigit(input.charAt(i)))
                     {
                         num = num * 10 + (input.charAt(i) - '0');
                         i++;
@@ -151,29 +151,45 @@ public class MainProgram extends Application {
                         values.push(calculate(ops.pop(),values.pop(),values.pop()));
                     }
                     ops.pop();
-                } else if (char1 == '+' || char1 == '-' || char1 == '*' || char1 == '/' || char1 == '%')
+                } else if (char1 == '^')
                 {
 
+                } else if (char1 == '+' || char1 == '-' || char1 == '*' || char1 == '/' || char1 == '%')
+                {
+                    while(!ops.isEmpty() && calcOp(char1, ops.peek()))
+                    {
+                        values.push(calculate(ops.pop(), values.pop(), values.pop()));
+                    }
+                    ops.push(char1);
+                } else {
+                    displayText("Please enter a valid equation.");
                 }
             }
+
+            while(!ops.isEmpty())
+            {
+                values.push(calculate(ops.pop(), values.pop(), values.pop()));
+            }
+
+            displayText("Answer: "+df.format(values.pop()));
         }
 
-        public static double calculate(char op, double val1, double val2)
+        public static double calculate(char op, double val2, double val1)
         {
-            switch (op)
-            {
-                case '+': return val1 + val2;
-                case '-': return val1 - val2;
-                case '*': return val1 * val2;
-                case '/': return val1 / val2;
-                case '%': return val1 % val2;
-            }
-            return 0;
+            return switch (op) {
+                case '+' -> val1 + val2;
+                case '-' -> val1 - val2;
+                case '*' -> val1 * val2;
+                case '/' -> val1 / val2;
+                case '%' -> val1 % val2;
+                default -> 0;
+            };
         }
 
         public static boolean calcOp(char op1, char op2)
         {
             if (op2 == '(' || op2 == ')') return false;
+            return (op1 != '*' && op1 != '/') || (op2 != '+' && op2 != '-');
         }
 
     }
