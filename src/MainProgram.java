@@ -24,6 +24,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.Stack;
+import java.time.LocalTime;
 
 public class MainProgram extends Application {
     public static Text outputText =  new Text();
@@ -84,11 +85,13 @@ public class MainProgram extends Application {
         if (text.equals("help"))
         {
             displayText("Valid commands include:\nhelp\nmath");
-        } else
-        if (text.equals("math"))
+        } else if (text.equals("math"))
         {
             programRunning = "math";
             displayText("Please enter the equation:");
+        } else if (text.equals("clock"))
+        {
+            displayText(LocalTime.ToString());
         } else
         {
             displayText("Please enter a valid command or type help for valid commands.");
