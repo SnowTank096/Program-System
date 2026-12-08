@@ -43,11 +43,12 @@ public class MainProgram extends Application {
         outputText.getStyleClass().add("outputText");
         inputArea.getStyleClass().add("inputArea");
         inputArea.setWrapText(true);
+
         VBox terminalLayout = new VBox(outputArea,inputArea);
         VBox.setVgrow(inputArea, Priority.ALWAYS);
+
         Scene scene1 = new Scene(terminalLayout, 2040, 1080);
         String cssPath = getClass().getResource("style.css").toExternalForm();
-        scene1.setCursor(Cursor.NONE);
 
         scene1.getStylesheets().add(cssPath);
         stage1.setScene(scene1);
@@ -61,6 +62,7 @@ public class MainProgram extends Application {
     {
         animation1.stop();
         animation1.getKeyFrames().clear();
+        inputArea.clear();
         Duration delay = Duration.millis((double) 1000/text.length());
         for(int i = 0; i < text.length(); i++)
         {
@@ -101,9 +103,10 @@ public class MainProgram extends Application {
                     if (programRunning.equals("commands")) {
                         commands(inputArea.getText().trim());
                     } else if (programRunning.equals("math")) {
-                        if (inputArea.getText().equals("quit"))
+                        if (inputArea.getText().trim().equalsIgnoreCase("quit"))
                         {
                             programRunning = "commands";
+                            displayText("Ended Program");
                         } else
                         {
                             Calculator.math(inputArea.getText().trim());
@@ -125,8 +128,9 @@ public class MainProgram extends Application {
             Stack<Double> values = new Stack<>();
             Stack<Character> ops = new Stack<>();
 
+            //Defining the format for decimals to erase the .0 at the end of doubles
             DecimalFormat df = new DecimalFormat("0.#######");
-
+            // For loop goes through each character and either assigns them to an operator stack, and value stack, and checks for PEMDAS for if it should do and early calculation
             for ( int i = 0; i < input.length(); i++)
             {
                 char char1 = input.charAt(i);
@@ -134,7 +138,7 @@ public class MainProgram extends Application {
                 if (Character.isDigit(char1))
                 {
                     double num = 0;
-                    while(i < input.length() && Character.isDigit(input.charAt(i)))
+                    while(i < input.length() && Character.isDigit(input.charAt(i))) // adds groups of numbers together after they were separated into chars
                     {
                         num = num * 10 + (input.charAt(i) - '0');
                         i++;
@@ -144,21 +148,18 @@ public class MainProgram extends Application {
                 } else if (char1 == '(')
                 {
                     ops.push(char1);
-                } else if (char1 == ')')
+                } else if (char1 == ')') //does an early calculation when parenthesis are present to follow PEMDAS
                 {
                     while(ops.peek() != '(')
                     {
                         values.push(calculate(ops.pop(),values.pop(),values.pop()));
                     }
                     ops.pop();
-                } else if (char1 == '^')
+                } else if (char1 == '+' || char1 == '-' || char1 == '*' || char1 == '/' || char1 == '%' || char1 == '^')
                 {
-
-                } else if (char1 == '+' || char1 == '-' || char1 == '*' || char1 == '/' || char1 == '%')
-                {
-                    while(!ops.isEmpty() && calcOp(char1, ops.peek()))
+                    while(!ops.isEmpty() && calcOp(char1, ops.peek())) //checks if the ops stack is empty and if this operation should be calculated first due to PEMDAS
                     {
-                        values.push(calculate(ops.pop(), values.pop(), values.pop()));
+                            values.push(calculate(ops.pop(), values.pop(), values.pop()));
                     }
                     ops.push(char1);
                 } else {
@@ -166,7 +167,7 @@ public class MainProgram extends Application {
                 }
             }
 
-            while(!ops.isEmpty())
+            while(!ops.isEmpty()) // does the remaining calculations in the ops stack
             {
                 values.push(calculate(ops.pop(), values.pop(), values.pop()));
             }
@@ -174,7 +175,7 @@ public class MainProgram extends Application {
             displayText("Answer: "+df.format(values.pop()));
         }
 
-        public static double calculate(char op, double val2, double val1)
+        public static double calculate(char op, double val2, double val1) //calculation method
         {
             return switch (op) {
                 case '+' -> val1 + val2;
@@ -182,6 +183,7 @@ public class MainProgram extends Application {
                 case '*' -> val1 * val2;
                 case '/' -> val1 / val2;
                 case '%' -> val1 % val2;
+                case '^' -> Math.pow(val1,val2);
                 default -> 0;
             };
         }
@@ -189,7 +191,7 @@ public class MainProgram extends Application {
         public static boolean calcOp(char op1, char op2)
         {
             if (op2 == '(' || op2 == ')') return false;
-            return (op1 != '*' && op1 != '/') || (op2 != '+' && op2 != '-');
+            return ((op1 != '*' && op1 != '/') || (op2 != '+' && op2 != '-')) && ((op1 != '^') || (op2 != '*' && op2 != '/')); // returns true if plus/minus is before mod/times/divide or if mod/times/divide is before and exponent. If the operations order follows PEMDAS it returns false
         }
 
     }
