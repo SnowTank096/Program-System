@@ -21,6 +21,8 @@ import javafx.scene.input.KeyCode;
 import javafx.util.Duration;
 
 import java.text.DecimalFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.Stack;
@@ -91,7 +93,10 @@ public class MainProgram extends Application {
             displayText("Please enter the equation:");
         } else if (text.equals("clock"))
         {
-            displayText(LocalTime.ToString());
+            DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("hh:mm:ss a");
+            String date = ""+LocalDate.now();
+            String time = LocalTime.now().format(timeFormat);
+            displayText("Today's date is "+date+"\nIt is currently "+time);
         } else
         {
             displayText("Please enter a valid command or type help for valid commands.");
