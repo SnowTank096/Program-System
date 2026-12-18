@@ -6,7 +6,7 @@ public class LLM
 {
 
     Scanner scanner = new Scanner(System.in);
-    private static final String input = "Alek";
+    private static final String input = " ";
 
     public static void main(String[] args) {
 
